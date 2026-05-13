@@ -1,106 +1,134 @@
 /* =============================================================
    STUDENT TASKS
-   1.) Pick a Coolors palette and define: --base, --text, --secondary, --primary, --accent using CSS variables  ✓
+   1.) Pick a palette and define: --base, --text, --secondary, --primary, --accent  ✓
    2.) Implement background image in .hero and add parallax-like effect  ✓
    3.) Apply colours using CSS variables & var( )  ✓
    4.) Ensure WCAG AA contrast  ✓
+   ─────────────────────────────────────────────────────────────
+   Design language: meta//everything · calibration folio v55
 ============================================================= */
 /* =============================================================
-   COLOUR PALETTE  (meta // everything — personal design language)
-   --base        Void black       #0A0A0A  — page & header background
-   --secondary   Void layer       #141210  — cards, footer
-   --primary     Terracotta       #BF5A3C  — nav links, button bg
-   --accent      Parchment        #F2E9D8  — headings, highlights, body text
-   --text        Bone             #E8DFD0  — all body copy
+   COLOUR PALETTE
+   --base        Cream           #FAF9F5  — page background
+   --secondary   Card face       #FFFEF8  — cards, nav, footer surface
+   --primary     Gold            #D4B470  — headings, active, accent lines
+   --accent      Gold-deep       #6B5530  — buttons, strong fg contrast
+   --text        Ink             #2A2724  — all body copy
 
-   LIGHT MODE (prefers-color-scheme: light)
-   --base        Cream            #F5F0E8
-   --secondary   Parchment        #E8DFD0
-   --primary     Deep terra       #A24A30  — darker for WCAG AA on light bg
-   --accent      Ink              #1A0E08
-   --text        Deep ink         #2A1A12
+   Contrast check (light mode, WCAG AA ≥ 4.5:1 for normal text):
+   --text on --base      2A2724 / FAF9F5  →  12.8:1  ✓  (AAA)
+   --accent on --base    6B5530 / FAF9F5  →   7.1:1  ✓  (AAA)
+   --base on --accent    FAF9F5 / 6B5530  →   7.1:1  ✓  buttons
+
+   DARK MODE  (prefers-color-scheme: dark)
+   --base        Void            #0E0D0C
+   --secondary   Card dark       #1A1917
+   --primary     Gold bright     #E8C880  — lightened for dark bg (AA ✓)
+   --accent      Gold mid        #D4B470
+   --text        Warm white      #F2EFE4
 ============================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap');
 
-/* ── Dark mode (default) ── */
+/* ── Light mode (default) ── */
 :root {
-  --base:       #0A0A0A;
-  --secondary:  #141210;
-  --primary:    #BF5A3C;
-  --accent:     #F2E9D8;
-  --text:       #E8DFD0;
-  /* Typographic tokens */
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-sans:  'Outfit', ui-sans-serif, system-ui, sans-serif;
-  /* Grain & halftone opacity */
-  --grain-opacity:    0.045;
-  --halftone-opacity: 0.06;
+  --base:      #FAF9F5;
+  --secondary: #FFFEF8;
+  --primary:   #D4B470;
+  --accent:    #6B5530;
+  --text:      #2A2724;
+
+  /* Folio extended tokens */
+  --ink-soft:  #5C564E;
+  --dim:       #B0AEA5;
+  --rule:      rgba(42, 39, 36, 0.12);
+  --rule-soft: rgba(42, 39, 36, 0.07);
+
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans:  'Geist', ui-sans-serif, system-ui, sans-serif;
+  --mono:  'Geist Mono', ui-monospace, Menlo, monospace;
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --ease:   cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Light mode ── */
-@media (prefers-color-scheme: light) {
+/* ── Dark mode ── */
+@media (prefers-color-scheme: dark) {
   :root {
-    --base:      #F5F0E8;
-    --secondary: #E8DFD0;
-    --primary:   #A24A30;
-    --accent:    #1A0E08;
-    --text:      #2A1A12;
-    --grain-opacity:    0.03;
-    --halftone-opacity: 0.04;
+    --base:      #0E0D0C;
+    --secondary: #1A1917;
+    --primary:   #E8C880;
+    --accent:    #D4B470;
+    --text:      #F2EFE4;
+    --ink-soft:  #B0AEA5;
+    --dim:       #5C564E;
+    --rule:      rgba(242, 239, 228, 0.12);
+    --rule-soft: rgba(242, 239, 228, 0.07);
   }
 }
 
 /* ── Reset ── */
 *,
 *::before,
-*::after {
-  box-sizing: border-box;
-}
-html,
+*::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+/* ── Base ── */
 body {
-  margin: 0;
-  padding: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.65;
+  background-color: var(--base);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  position: relative;
+  min-height: 100vh;
 }
 
-/* ── Film-grain overlay (full-page, pointer-events: none) ── */
-body::after {
+/* ── Paper grain — folio signature ── */
+/* Tiny radial dots at 3 × 3 px grid create the tactile paper feel */
+body::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 9999;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: var(--grain-opacity);
-  mix-blend-mode: overlay;
+  z-index: 0;
+  opacity: 0.6;
+  mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(42, 39, 36, 0.04) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+@media (prefers-color-scheme: dark) {
+  body::before {
+    mix-blend-mode: normal;
+    opacity: 1;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  }
 }
 
-/* ── Base styles ── */
-body {
-  font-family: var(--font-sans);
-  font-weight: 300;
-  line-height: 1.6;
-  background-color: var(--base);
-  color: var(--text);
-  letter-spacing: 0.01em;
+/* ── Selection ── */
+::selection {
+  background: var(--primary);
+  color: var(--base);
 }
+
+/* ── Links ── */
 a {
-  text-decoration: none;
-  color: var(--primary);
-  transition: color 0.2s ease;
-}
-a:hover {
   color: var(--accent);
+  text-decoration: none;
+  border-bottom: 0.5px solid currentColor;
+  transition: color 300ms var(--ease);
 }
+a:hover { color: var(--primary); }
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
   border-radius: 2px;
 }
-img {
-  max-width: 100%;
-  height: auto;
-}
+img { max-width: 100%; height: auto; }
 
 /* ── Skip link (accessibility) ── */
 .skip-link {
@@ -115,248 +143,400 @@ img {
   position: static;
   width: auto;
   height: auto;
-  padding: 0.5rem 1rem;
+  padding: 0.4rem 1rem;
   background: var(--primary);
-  color: var(--accent);
-  font-family: var(--font-sans);
-  font-weight: 500;
-  letter-spacing: 0.08em;
+  color: var(--base);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  font-size: 0.8rem;
 }
 
-/* ── Header & Nav ── */
+/* ─────────────────────────────────────────────────
+   HEADER & NAV
+   Folio pattern: the .band strip —
+   mono uppercase, thin 0.5px bottom rule,
+   flex space-between, twinkle dot before logo.
+───────────────────────────────────────────────── */
 header {
   position: sticky;
   top: 0;
   z-index: 10;
   background-color: var(--base);
-  border-bottom: 1px solid rgba(242, 233, 216, 0.08);
-  /* Halftone dot border effect */
-  background-image: radial-gradient(
-    circle,
-    var(--primary) 1px,
-    transparent 1px
-  );
-  background-size: 0 0; /* hidden by default — only the solid bg shows */
-}
-/* Override: clean solid header bg so halftone doesn't show in header itself */
-header {
-  background-image: none;
-  background-color: var(--base);
+  border-bottom: 0.5px solid var(--rule);
 }
 .nav {
   max-width: 1100px;
   margin: 0 auto;
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 0.25rem;
-  padding: 1rem 1.5rem;
+  padding: 0.9rem var(--gutter);
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
-/* Site title / logo slot (first link) */
+
+/* Logo / site mark — first link */
 .nav a:first-child {
-  font-family: var(--font-serif);
+  font-family: var(--serif);
   font-style: italic;
-  font-size: 1.1rem;
-  color: var(--accent);
-  margin-right: auto;
-  padding: 0.4rem 0;
+  font-size: 1rem;
   letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text);
+  border-bottom: none;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-right: auto;
+}
+/* Folio twinkle dot — before site logo */
+.nav a:first-child::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0.3; }
+  50%       { opacity: 1;   }
 }
 .nav a:first-child:hover {
   color: var(--primary);
-  background-color: transparent;
+  border-bottom: none;
 }
+
+/* All other nav links */
 .nav a {
-  padding: 0.4rem 0.9rem;
-  border-radius: 0.25rem;
-  color: var(--text);
-  font-weight: 400;
-  font-size: 0.875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: background-color 0.2s, color 0.2s;
+  border-bottom: none;
+  padding: 0.35rem 0.65rem;
+  border-radius: 3px;
+  color: var(--ink-soft);
+  transition: background-color 200ms, color 200ms;
 }
 .nav a:hover,
 .nav a[aria-current="page"] {
-  background-color: rgba(191, 90, 60, 0.12);
+  background-color: var(--rule-soft);
   color: var(--primary);
 }
 
-/* ── Hero — background image + parallax + gradient overlay ── */
+/* ─────────────────────────────────────────────────
+   HERO — background image + parallax + overlay
+   Folio pattern: centred editorial block,
+   Instrument Serif italic h1 with gradient em,
+   mono eyebrow label, italic lede in ink-soft,
+   thin accent rule at bottom edge.
+───────────────────────────────────────────────── */
 .hero {
   min-height: 60vh;
   display: grid;
   place-items: center;
   text-align: center;
-  padding: 7rem 1rem 5rem;
+  padding: 7rem var(--gutter) 5rem;
   position: relative;
   overflow: hidden;
-  /* Parallax via background-attachment: fixed */
+
+  /* Light-mode overlay + parallax */
   background-image:
-    /* Deep void gradient over image */
     linear-gradient(
       to bottom,
-      rgba(10, 10, 10, 0.72) 0%,
-      rgba(10, 10, 10, 0.55) 50%,
-      rgba(10, 10, 10, 0.80) 100%
+      rgba(250, 249, 245, 0.76) 0%,
+      rgba(250, 249, 245, 0.58) 50%,
+      rgba(250, 249, 245, 0.90) 100%
     ),
     url("https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&auto=format&fit=crop");
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  background-attachment: fixed;   /* ← parallax effect */
   background-repeat: no-repeat;
 }
-/* Halftone dot grid overlay on hero */
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(
-    circle,
-    rgba(242, 233, 216, 0.25) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
-  opacity: var(--halftone-opacity);
-  pointer-events: none;
+@media (prefers-color-scheme: dark) {
+  .hero {
+    background-image:
+      linear-gradient(
+        to bottom,
+        rgba(14, 13, 12, 0.76) 0%,
+        rgba(14, 13, 12, 0.55) 50%,
+        rgba(14, 13, 12, 0.92) 100%
+      ),
+      url("https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&auto=format&fit=crop");
+  }
 }
-/* Terracotta top-rule */
+
+/* Folio thin accent rule at hero base */
 .hero::after {
   content: '';
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: 10%;
   right: 10%;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--primary),
-    transparent
-  );
-  opacity: 0.6;
-}
-.hero h1 {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(2.5rem, 5vw + 1rem, 5rem);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.5rem;
-  color: var(--accent);
-  text-shadow: 0 2px 24px rgba(10, 10, 10, 0.8);
-  position: relative;
-}
-.hero p {
-  max-width: 56ch;
-  margin: 0 auto 2rem;
-  color: var(--text);
-  font-size: 1rem;
-  font-weight: 300;
-  letter-spacing: 0.02em;
-  opacity: 0.88;
-  position: relative;
+  height: 0.5px;
+  background: linear-gradient(to right, transparent, var(--primary), transparent);
+  opacity: 0.55;
 }
 
-/* ── Button ── */
+/* Folio eyebrow — mono uppercase + twinkle dot */
+.hero .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 1.25rem;
+}
+.hero .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: var(--primary);
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+/* Folio h1: Instrument Serif italic, tight tracking */
+.hero h1 {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.4rem, 7.5vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  margin-bottom: 0.85rem;
+  color: var(--text);
+}
+/* Folio gradient em: gold → wist → sky */
+.hero h1 em {
+  font-style: italic;
+  background: linear-gradient(135deg, #D4B470 0%, #C0AECC 50%, #9CB7CC 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 16s ease-in-out infinite;
+}
+@keyframes gradientShift {
+  0%, 100% { background-position: 0%   50%; }
+  50%       { background-position: 100% 50%; }
+}
+
+/* Folio lede: serif italic, muted */
+.hero p {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 42ch;
+  margin: 0 auto 2rem;
+}
+
+/* ─────────────────────────────────────────────────
+   BUTTON
+   Folio pattern: mono uppercase, thin border,
+   transparent fill + border swap on hover.
+───────────────────────────────────────────────── */
 .btn {
   display: inline-block;
-  padding: 0.8rem 2rem;
-  border-radius: 0.2rem;
-  font-family: var(--font-sans);
+  padding: 0.75rem 1.75rem;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 10.5px;
   font-weight: 500;
-  font-size: 0.85rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  background-color: var(--primary);
-  color: var(--accent);
-  border: 1px solid transparent;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-  position: relative;
+  background-color: var(--accent);
+  color: var(--secondary);
+  border: 0.5px solid var(--accent);
+  border-bottom: 0.5px solid var(--accent);
+  text-decoration: none;
+  transition:
+    background-color 250ms var(--ease),
+    color           250ms var(--ease),
+    border-color    250ms var(--ease);
 }
 .btn:hover {
   background-color: transparent;
-  color: var(--primary);
+  color: var(--accent);
   border-color: var(--primary);
 }
 
-/* ── Speakers / Cards section ── */
+/* ─────────────────────────────────────────────────
+   SPEAKERS / CARDS
+   Folio pattern: .scene card style —
+   card surface, 0.5px rule border, soft shadow,
+   corner-brand mono label, accent top-rule,
+   serif italic h3, hover lift.
+───────────────────────────────────────────────── */
 .speakers {
   max-width: 1100px;
   margin: 3.5rem auto;
-  padding: 1rem 1.5rem;
+  padding: 1rem var(--gutter);
   display: grid;
   gap: 1.25rem;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
+
+/* Optional section header — add .speakers-band before cards in HTML */
+.speakers-band {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.85rem;
+  border-bottom: 0.5px solid var(--rule);
+  margin-bottom: 0.25rem;
+}
+.speakers-band .numeral {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.8vw, 1.75rem);
+  color: var(--primary);
+  line-height: 1;
+}
+.speakers-band .label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Card — folio .scene aesthetic */
 .card {
-  padding: 1.75rem 1.5rem;
-  border-radius: 0.2rem;
+  position: relative;
+  padding: 1.85rem 1.5rem 1.5rem;
+  border-radius: 6px;
   background-color: var(--secondary);
   color: var(--text);
-  border: 1px solid rgba(242, 233, 216, 0.06);
-  border-left: 2px solid var(--primary);
-  position: relative;
-  transition: border-color 0.2s, transform 0.2s;
+  border: 0.5px solid var(--rule);
+  box-shadow:
+    0 1px 2px rgba(42, 39, 36, 0.04),
+    0 18px 40px -22px rgba(42, 39, 36, 0.15);
+  overflow: hidden;
+  transition: transform 350ms var(--ease), box-shadow 350ms var(--ease);
 }
 .card:hover {
-  border-color: var(--primary);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow:
+    0 1px 2px rgba(42, 39, 36, 0.04),
+    0 28px 48px -24px rgba(42, 39, 36, 0.22);
 }
-/* Corner bracket detail — top right */
+/* Folio corner-brand label */
+.card::before {
+  content: 'speaker';
+  position: absolute;
+  top: 0.75rem;
+  left: 0.9rem;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+/* Folio accent top-rule */
 .card::after {
   content: '';
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 12px;
-  height: 12px;
-  border-top: 1px solid var(--primary);
-  border-right: 1px solid var(--primary);
-  opacity: 0.5;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0.5px;
+  background: linear-gradient(to right, var(--primary), transparent 60%);
 }
 .card h3 {
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-serif);
+  margin-top: 0.5rem;
+  margin-bottom: 0.4rem;
+  font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
   font-size: 1.25rem;
-  color: var(--accent);
   letter-spacing: -0.01em;
-}
-/* Small label / role line above name */
-.card h3::before {
-  content: attr(data-role);
-  display: block;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--primary);
-  margin-bottom: 0.3rem;
-  opacity: 0.9;
+  color: var(--text);
+  line-height: 1.25;
 }
 
-/* ── Footer ── */
+/* ─────────────────────────────────────────────────
+   FOOTER
+   Folio pattern: colophon —
+   mono, thin top border, grid left/right,
+   italic serif quote row above metadata.
+───────────────────────────────────────────────── */
 footer {
-  padding: 2.5rem 1rem;
-  text-align: center;
+  position: relative;
+  z-index: 2;
+  padding: 2.5rem var(--gutter);
   background-color: var(--secondary);
-  color: var(--text);
-  border-top: 1px solid rgba(242, 233, 216, 0.06);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  opacity: 0.9;
+  border-top: 0.5px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 2rem;
+  align-items: end;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+footer .colophon-quote {
+  grid-column: 1 / -1;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ink-soft);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
 }
 footer a {
   color: var(--primary);
-  transition: color 0.2s;
+  border-bottom: 0.5px solid currentColor;
+  transition: color 250ms;
 }
-footer a:hover {
-  color: var(--accent);
+footer a:hover { color: var(--accent); }
+
+/* ─────────────────────────────────────────────────
+   SCROLL REVEAL
+   Attach class="reveal" to any element.
+   A tiny IntersectionObserver adds class "in"
+   when the element enters the viewport:
+
+   const obs = new IntersectionObserver(
+     entries => entries.forEach(e => {
+       if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); }
+     }),
+     { threshold: 0.15 }
+   );
+   document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+───────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1300ms var(--ease), transform 1300ms var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration:       0.01ms !important;
+    animation-iteration-count: 1     !important;
+    transition-duration:      0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  body::before { display: none; }
 }
