@@ -1,0 +1,181 @@
+/* =============================================================
+STUDENT TASKS
+1.) Pick a Coolors palette and define: --base, --text, --secondary, --primary, --accent using CSS variables
+2.) Implement background image in .hero and add parallax-like effect
+3.) Apply colours using CSS variables & var( )
+4.) Ensure WCAG AA contrast
+============================================================= */
+/* =============================================================
+   COLOUR PALETTE  (Coolors: https://coolors.co/0d1b2a-1b4965-5fa8d3-e9c46a-f4f1de)
+   --base        Deep navy        #0D1B2A  — page & header background
+   --secondary   Ocean blue       #1B4965  — cards, footer
+   --primary     Sky teal         #5FA8D3  — nav links, button bg
+   --accent      Golden yellow    #E9C46A  — headings, highlights
+   --text        Warm off-white   #F4F1DE  — all body text
+============================================================= */
+:root {
+  --base:       #0D1B2A;
+  --secondary:  #1B4965;
+  --primary:    #5FA8D3;
+  --accent:     #E9C46A;
+  --text:       #F4F1DE;
+}
+/* ── Reset ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+/* ── Base styles ── */
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  line-height: 1.5;
+  background-color: var(--base);
+  color: var(--text);
+}
+a {
+  text-decoration: none;
+  color: var(--primary);
+}
+a:hover {
+  color: var(--accent);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+/* ── Skip link (accessibility) ── */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: .5rem;
+  background: var(--accent);
+  color: var(--base);
+}
+/* ── Header & Nav ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--base);
+  border-bottom: 2px solid var(--secondary);
+}
+.nav {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1rem;
+}
+.nav a {
+  padding: .5rem .75rem;
+  border-radius: .5rem;
+  color: var(--text);
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+.nav a:hover,
+.nav a[aria-current="page"] {
+  background-color: var(--secondary);
+  color: var(--accent);
+}
+/* ── Hero — background image + parallax + gradient overlay ── */
+.hero {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 6rem 1rem 4rem;
+  /* Parallax effect */
+  background-image:
+    linear-gradient(
+      to bottom,
+      rgba(13, 27, 42, 0.65) 0%,
+      rgba(27, 73, 101, 0.75) 100%
+    ),
+    url("https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1600&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed; /* parallax */
+  background-repeat: no-repeat;
+}
+.hero h1 {
+  font-size: clamp(2.25rem, 4vw + 1rem, 4.25rem);
+  margin: 0 0 .5rem;
+  color: var(--accent);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+.hero p {
+  max-width: 62ch;
+  margin: 0 auto 1.25rem;
+  color: var(--text);
+  font-size: 1.15rem;
+}
+/* ── Button ── */
+.btn {
+  display: inline-block;
+  padding: .85rem 1.75rem;
+  border-radius: .75rem;
+  font-weight: 600;
+  background-color: var(--primary);
+  color: var(--base);
+  transition: background-color 0.2s, color 0.2s;
+}
+.btn:hover {
+  background-color: var(--accent);
+  color: var(--base);
+}
+/* ── Speakers / Cards section ── */
+.speakers {
+  max-width: 1100px;
+  margin: 2.5rem auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.card {
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background-color: var(--secondary);
+  color: var(--text);
+  border-left: 4px solid var(--accent);
+}
+.card h3 {
+  margin-top: 0;
+  color: var(--accent);
+  font-size: 1.2rem;
+}
+/* ── Footer ── */
+footer {
+  padding: 2rem 1rem;
+  text-align: center;
+  background-color: var(--secondary);
+  color: var(--text);
+}
+footer a {
+  color: var(--primary);
+}
+footer a:hover {
+  color: var(--accent);
+}
